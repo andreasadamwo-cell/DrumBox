@@ -33,3 +33,6 @@ compile_commands.json
 *.tmp
 *.swp
 *~
+
+# Release-Archive
+*-macOS.zip
