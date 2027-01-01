@@ -1,0 +1,35 @@
+# Build-Artefakte
+build/
+build-verify/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.o
+*.a
+*.dylib
+*.so
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Xcode / IDE
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+.idea/
+.vscode/
+compile_commands.json
+
+# Plugin-Artefakte (falls woandershin kopiert)
+*.vst3/
+*.component/
+*.app/
+
+# Temporäre Dateien
+*.tmp
+*.swp
+*~
