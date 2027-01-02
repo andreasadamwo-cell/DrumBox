@@ -22,7 +22,7 @@ if(APPLE)
     endif()
 endif()
 
-project(DrumBox VERSION 1.0.0 LANGUAGES CXX)
+project(DrumBox VERSION 1.0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -52,7 +52,7 @@ else()
 endif()
 
 juce_add_plugin(DrumBox
-    VERSION                     "1.0.0"
+    VERSION                     "1.0.1"
     COMPANY_NAME                "TEROTEKRA"
     COMPANY_COPYRIGHT           "Copyright 2026 TEROTEKRA"
     IS_SYNTH                    TRUE
