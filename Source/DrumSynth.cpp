@@ -271,9 +271,24 @@ float DrumSynth::renderSample (Voice& v, int sound, float sr) noexcept
 //==============================================================================
 void DrumSynth::process (juce::AudioBuffer<float>& buffer,
                          std::uint8_t soundMask,
-                         bool applyLimiter) noexcept
+                         bool applyLimiter,
+                         int triggerSample,
+                         float triggerVelocity) noexcept
 {
     const int numSamples = buffer.getNumSamples();
+
+    // Sample-genauer MIDI-Trigger: den Sound erst an der Position im Block
+    // aktivieren, an der die Note tatsächlich ankam (nicht am Blockanfang).
+    int triggeredSound = -1;
+    if (triggerSample >= 0)
+    {
+        for (int s = 0; s < numSounds; ++s)
+            if ((soundMask & (1u << s)) != 0)
+            {
+                triggeredSound = s;
+                break;
+            }
+    }
     const int numChannels = buffer.getNumChannels();
     auto* left = buffer.getWritePointer (0);
     auto* right = numChannels > 1 ? buffer.getWritePointer (1) : left;
@@ -284,6 +299,9 @@ void DrumSynth::process (juce::AudioBuffer<float>& buffer,
 
     for (int n = 0; n < numSamples; ++n)
     {
+        if (n == triggerSample && triggeredSound >= 0)
+            trigger (triggeredSound, triggerVelocity);
+
         float mixL = 0.0f, mixR = 0.0f;
         for (int s = 0; s < numSounds; ++s)
         {

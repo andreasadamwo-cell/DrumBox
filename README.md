@@ -43,7 +43,7 @@ also nicht ab.
 |---|---|
 | Pad anklicken | Sound auslösen (obere Pad-Hälfte = härterer Anschlag) |
 | Tasten `1`–`8` | Sounds 1–8 auslösen |
-| MIDI | Eine Oktave auf den weißen Tasten `C3`–`C4`: `C3` (48) Bass Drum, `D3` (50) Snare, `E3` (52) Closed Hat, `F3` (53) Open Hat, `G3` (55) Handclap, `A3` (57) Rimshot, `B3` (59) Maracas, `C4` (60) Shaker |
+| MIDI | Eine Oktave auf den weißen Tasten `C3`–`C4` (Ableton-Konvention, `C3` = 60): `C3` (60) Bass Drum, `D3` (62) Snare, `E3` (64) Closed Hat, `F3` (65) Open Hat, `G3` (67) Handclap, `A3` (69) Rimshot, `B3` (71) Maracas, `C4` (72) Shaker. Die alte Oktave (`C2` = 48 … `C3` = 60) bleibt für bestehende Projekte als Fallback. |
 | Doppelklick auf Regler | Auf Defaultwert zurücksetzen |
 | LED‑Kits im Header (zwei Reihen) | Fabrik‑Kit laden: alle 8 Sounds + Effekte werden auf einen Schlag umgestellt |
 | `PADS` / `EFFECTS` (oben rechts) | Zwischen Pad-Seite und Effektseite wechseln |

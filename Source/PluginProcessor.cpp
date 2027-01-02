@@ -47,6 +47,12 @@ int DrumBoxAudioProcessor::midiNoteToSound (int midiNote) noexcept
         if (midiNote == DrumSynth::midiNotes[i])
             return i;
 
+    // Rueckwaertskompatibel: alte Projekte liegen eine Oktave tiefer.
+    // MIDI 60 ist in beidenlisten vorhanden – dort gewinnt die neue Kick.
+    for (int i = 0; i < DrumSynth::numSounds; ++i)
+        if (midiNote == DrumSynth::legacyMidiNotes[i])
+            return i;
+
     return -1;
 }
 
@@ -320,6 +326,19 @@ void DrumBoxAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     masterGain.setTargetValue (juce::Decibels::decibelsToGain (
         apvts.getRawParameterValue ("masterVolume")->load()));
 
+    const int numSamples = buffer.getNumSamples();
+    const int numChannels = buffer.getNumChannels();
+
+    // MIDI-Trigger sample-genau im Block platzieren: frueher wurde der Sound
+    // sofort getriggert und damit immer am Blockanfang gerendert – je nach
+    // DAW-Blockgrenze bis zu eine Blocklaenge zu spaet und mit Jitter.
+    int   triggerSample[DrumSynth::numSounds];
+    float triggerVel   [DrumSynth::numSounds];
+    for (int s = 0; s < DrumSynth::numSounds; ++s)
+    {
+        triggerSample[s] = -1;
+        triggerVel[s]    = 1.0f;
+    }
     for (const auto metadata : midiMessages)
     {
         const auto msg = metadata.getMessage();
@@ -327,12 +346,12 @@ void DrumBoxAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
         {
             const int sound = midiNoteToSound (msg.getNoteNumber());
             if (sound >= 0)
-                triggerSound (sound, static_cast<float> (msg.getVelocity()) / 127.0f);
+            {
+                triggerSample[sound] = juce::jlimit (0, numSamples - 1, metadata.samplePosition);
+                triggerVel[sound]    = static_cast<float> (msg.getVelocity()) / 127.0f;
+            }
         }
     }
-
-    const int numSamples = buffer.getNumSamples();
-    const int numChannels = buffer.getNumChannels();
 
     // Jeden Sound einzeln rendern und ONLY die aktivierten Effekte anwenden.
     // Each sound owns its own delay/reverb state -> ein Schalter wirkt wirklich
@@ -341,7 +360,8 @@ void DrumBoxAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     for (int s = 0; s < DrumSynth::numSounds; ++s)
     {
         soundBuffer.clear();
-        synth.process (soundBuffer, static_cast<std::uint8_t> (1u << s), false);
+        synth.process (soundBuffer, static_cast<std::uint8_t> (1u << s), false,
+                       triggerSample[s], triggerVel[s]);
 
         const auto& sw = fxSwitches[static_cast<size_t> (s)];
         auto& fx = soundFx[static_cast<size_t> (s)];

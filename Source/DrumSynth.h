@@ -20,8 +20,14 @@ public:
     static constexpr int numSounds = 8;
     static constexpr int voicesPerSound = 4;
 
+    // Ableton-Live-Konvention: C3 = MIDI 60 (Middle C).
     // Eine Oktave auf den weißen Tasten: C3 D3 E3 F3 G3 A3 B3 C4
-    static constexpr int midiNotes[numSounds] = { 48, 50, 52, 53, 55, 57, 59, 60 };
+    static constexpr int midiNotes[numSounds] = { 60, 62, 64, 65, 67, 69, 71, 72 };
+
+    // Alte Projekte nutzten eine Oktave tiefer (C2=48 ... C3=60). Diese
+    // Zuordnung bleibt als Fallback erhalten, damit bestehende Clips
+    // weiterhin funktionieren. Bei Kollisionen gewinnt die neue Zuordnung.
+    static constexpr int legacyMidiNotes[numSounds] = { 48, 50, 52, 53, 55, 57, 59, 60 };
     static const char* const soundNames[numSounds];
     static const char* const shortNames[numSounds];
 
@@ -41,9 +47,13 @@ public:
     void trigger (int sound, float velocity = 1.0f) noexcept;
     // soundMask: Bit i = Sound i rendern (0xFF = alle); applyLimiter = false für
     // getrennte Bassdrum-/Rest-Signalzuführung zum Kick-Bassboost.
+    // triggerSample >= 0 triggert den durch soundMask markierten Sound exakt
+    // an diesem Sample innerhalb des Blocks (MIDI-samplePosition).
     void process (juce::AudioBuffer<float>& buffer,
                   std::uint8_t soundMask = 0xFF,
-                  bool applyLimiter = true) noexcept;
+                  bool applyLimiter = true,
+                  int triggerSample = -1,
+                  float triggerVelocity = 1.0f) noexcept;
 
     // 0..1 für die Pad-LEDs (auch bei MIDI-Trigger)
     float getVoiceActivity (int sound) const noexcept;
